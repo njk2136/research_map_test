@@ -1,0 +1,151 @@
+# research-map
+
+A map of your papers for your website. Each paper is a dot. You sort your papers into a few themes,
+and each theme is a bubble. Papers on related topics are linked, so a reader can see how your work
+hangs together and click through to any paper.
+
+![A research map: a paper's card dragged aside to show its links, a dot and a bubble dragged and gliding back, then the overlapping circles and the side-by-side views](assets/demo.gif)
+
+The example is a **MADE-UP** scholar with 21 **MADE-UP** papers, coauthors and journals. Point at a dot to see its title and the
+papers it is linked to. Click it to open a card with the abstract; drag the card aside to see the dots under it. Click a bubble to show one theme. Drag a dot, or a bubble's empty space, to move it around; it glides back when you let go.
+On a touch screen, tap a dot for its card, and drag the card aside with a finger. To point without tapping, hold a finger on the map for a moment and slide it over the dots. Hold a finger on a dot, or on a theme circle's empty space, to pick it up and move it around; it glides back when you let go.
+**Timeline** lays the same papers out by year. On a phone or in a narrow column, the map turns on its side: the themes stack down the page, and the timeline runs down the page by year.
+
+See it live: [the example](https://teaching.yiqingxu.org/research-map/), with a tab for each look.
+Three options change the look; see [Options](#options).
+
+## Make your own
+
+You need a GitHub account. Nothing to install.
+
+1. Click **Use this template** (top right) to make your own copy of this repository.
+2. In your copy, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Edit two files in the browser (click the file, then the pencil):
+   - `papers.yaml`: your papers (title, authors, year, venue, link, abstract).
+   - `themes.yaml`: your themes, and which papers go in each.
+
+Each time you save a change, GitHub rebuilds the map within a minute or two. It appears at
+`https://<your-username>.github.io/<repository-name>/`. If a file has a mistake, the build stops,
+and the **Actions** tab says what to fix (for example, "these papers have no theme yet: ...").
+
+## Put it on your own website
+
+Add this line where you want the map:
+
+```html
+<script src="https://<your-username>.github.io/<repository-name>/research-map.js"></script>
+```
+
+That one file holds the map, its data and its styles. It takes the width of the space it sits in,
+uses your site's font, and does not change anything else on the page. It works on any site that lets
+you add a script tag: Hugo, Jekyll, Quarto, a self-hosted WordPress, or plain HTML.
+
+If your site only lets you add scripts in one place (for example the page header), put the script
+there and add an empty `<div data-research-map></div>` where the map should appear. Without that
+div, a script in the header puts the map at the end of the page.
+
+## The two files
+
+**`papers.yaml`** lists your papers. Each needs a `key` (a short id of your choice), `title`,
+`authors`, `year`, `venue`, `url` and `abstract`. Optional: `status: working` for a working paper
+(a hollow dot), a `handle` (a short label for a long title), a one-sentence `summary` to show on the
+card instead of the abstract, and an `image` for the card (a file in this repository, such as
+`images/mypaper.png`, or a web address), and `posted:` (see [Options](#options)). Put your `name` at the top; it is shown in bold in author
+lists. The comments at the top of the file explain each field. Put a title in quotes if it contains a
+colon: `title: "Who Answers? Nonresponse Bias in Surveys"`.
+
+**`themes.yaml`** names your themes and lists the keys of the papers in each. Every paper goes into
+exactly one theme. Two to six themes read best; most scholars work in two or three areas. List
+related themes next to each other, since the map places them around a ring in that order.
+
+The themes are yours to choose: they say how you see your own work, which no algorithm knows. If
+you want a first draft, give `papers.yaml` to an AI assistant with a request like this, then rename
+and move papers until the groups feel right:
+
+> Here are my papers. Suggest two or three themes that describe my research, with short names a
+> reader outside my field would understand. Put each paper in exactly one theme. Answer in the
+> format of themes.yaml.
+
+## Options
+
+Three settings change how the map looks. Each is off unless you turn it on. The demo page shows the
+same made-up papers in each look, one tab each.
+
+| Option | Where | What it does | Example |
+|---|---|---|---|
+| `layout: overlap` | `themes.yaml` | Themes become overlapping circles, so a paper can sit in two themes | [live](https://teaching.yiqingxu.org/research-map/#overlap) · [file](examples/overlap-themes.yaml) |
+| `timeline: beside` | `themes.yaml` | The map and the timeline sit side by side on a wide screen | [live](https://teaching.yiqingxu.org/research-map/#beside) · [file](examples/beside-themes.yaml) |
+| `posted: 2022` | a paper in `papers.yaml` | The timeline also shows the year a published paper first came out | [live](https://teaching.yiqingxu.org/research-map/) (Timeline) |
+
+### Overlapping circles: `layout: overlap`
+
+![Three overlapping circles; papers in two themes sit where the circles overlap](assets/option-overlap.png)
+
+With `layout: overlap`, two or three themes are drawn as overlapping circles. A paper that belongs to
+two themes is listed under `papers:` of its home theme, which sets its color and its row on the
+timeline, and under `also:` of the other theme. It then sits where the two circles overlap, and its
+card names both themes. The circles are sized so each overlap holds its papers.
+
+```yaml
+layout: overlap
+themes:
+  - name: Survey methods
+    papers: [placeholder2025weighting, placeholder2023list]
+    also: [placeholder2022validated]          # its home theme is Elections and turnout
+  - name: Elections and turnout
+    papers: [placeholder2022validated, placeholder2020wait]
+```
+
+### Map and timeline side by side: `timeline: beside`
+
+![The map on the left and the timeline on the right; the paper pointed at is lit up in both](assets/option-beside.png)
+
+With `timeline: beside`, a wide screen shows the map and the timeline next to each other instead of
+the Map · Timeline switch. Pointing at a paper in either one lights it up in both, and a click on a
+theme filters both. Where both do not fit (a narrow column, a phone), the map switches to the
+timeline as usual. It works with either layout.
+
+### Working-paper years: `posted:`
+
+![The timeline: a dashed dot at 2022 joined by an arc to the paper published in 2025](assets/option-posted.png)
+
+`posted: 2022` on a published paper gives the year it first came out as a working paper. Pointing at
+the paper on the timeline then shows that year too, as a dashed dot joined to the published one, and
+its card says "Working paper 2022 → published 2025". Three papers in the example's `papers.yaml`
+have it.
+
+## How papers are linked
+
+Two papers are linked when their titles and abstracts use the same distinctive words. Each paper is
+linked to its three closest papers, if they are close enough. (The measure is TF-IDF cosine
+similarity, which weighs words by how rare they are across your papers.)
+
+Words can mislead, so `themes.yaml` lets you fix links by hand:
+
+- `cut:` removes a link between two papers that share words but not a topic.
+- `add:` links two papers that belong together though their words differ.
+- `ignore_words:` lists words so common in your field that they say nothing about topic.
+
+## Build it on your computer
+
+```bash
+pip install pyyaml
+python3 build.py
+```
+
+Then open `site/index.html` in a browser. `build.py` writes `site/research-map.js` (the map) and
+`site/index.html` (a page that shows it). To change the colors or fonts of the map, edit
+`src/map.css`; to change the page around it, edit `src/page.html`.
+
+## Versions
+
+`python3 build.py --version` prints the version you have, and the first line of `site/research-map.js`
+names it too. [CHANGELOG.md](CHANGELOG.md) lists what each version changed; each one is also a
+[release](https://github.com/xuyiqing/research-map/releases). To update, copy the new `build.py` and
+`src/` into your copy (or `git pull`), keep your `papers.yaml` and `themes.yaml`, and build again.
+
+## Credits
+
+Made by [Yiqing Xu](https://yiqingxu.org), from the map on his homepage. The overlapping circles
+and the working-paper years on the timeline come from [Shengqiao Lin](https://shengqiaolin.com)'s
+version of the map on his website. MIT license.
